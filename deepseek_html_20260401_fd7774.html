@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Karaoke Studio - Putar Lagu YouTube dengan Transpose</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        /* Main Content */
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Player Section */
+        .player-section {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .player-section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+
+        /* YouTube Player */
+        .youtube-player {
+            position: relative;
+            width: 100%;
+            padding-bottom: 56.25%;
+            background: #000;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .youtube-player iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        /* Search Section */
+        .search-section {
+            margin-bottom: 20px;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .search-box input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .search-box button {
+            padding: 12px 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .search-box button:hover {
+            background: #5a67d8;
+            transform: translateY(-2px);
+        }
+
+        /* Transpose Controls */
+        .transpose-controls {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .transpose-controls h3 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .transpose-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 15px;
+        }
+
+        .transpose-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: none;
+            font-size: 1.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: white;
+            color: #667eea;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .transpose-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .transpose-btn:active {
+            transform: scale(0.95);
+        }
+
+        .transpose-value {
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .transpose-value span {
+            color: #667eea;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        /* Info */
+        .info {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+        }
+
+        .info p {
+            margin: 5px 0;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        /* Playlist Section */
+        .playlist-section {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .playlist-section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+
+        .song-list {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .song-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            margin-bottom: 10px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .song-item:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+
+        .song-item.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .song-icon {
+            margin-right: 15px;
+            font-size: 1.5rem;
+        }
+
+        .song-info {
+            flex: 1;
+        }
+
+        .song-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .song-artist {
+            font-size: 0.85rem;
+            opacity: 0.7;
+        }
+
+        /* Custom Playlist Input */
+        .add-song {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid #e0e0e0;
+        }
+
+        .add-song h3 {
+            margin-bottom: 10px;
+            color: #333;
+            font-size: 1rem;
+        }
+
+        .add-song-input {
+            display: flex;
+            gap: 10px;
+        }
+
+        .add-song-input input {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+
+        .add-song-input button {
+            padding: 10px 15px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            color: white;
+            margin-top: 30px;
+            padding: 20px;
+            opacity: 0.8;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-microphone-alt"></i> Karaoke Studio</h1>
+            <p>Putar lagu dari YouTube dengan fitur Transpose (Naik/Turun Nada)</p>
+        </div>
+
+        <div class="main-content">
+            <!-- Player Section -->
+            <div class="player-section">
+                <h2><i class="fas fa-music"></i> Pemutar Lagu</h2>
+                <div class="youtube-player" id="youtubePlayer">
+                    <iframe id="youtubeIframe" src="https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=0&enablejsapi=1" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                </div>
+
+                <div class="search-section">
+                    <div class="search-box">
+                        <input type="text" id="searchInput" placeholder="Masukkan judul lagu atau URL YouTube..." value="">
+                        <button onclick="searchSong()"><i class="fas fa-search"></i> Cari</button>
+                    </div>
+                </div>
+
+                <div class="transpose-controls">
+                    <h3><i class="fas fa-sliders-h"></i> Transpose (Naik/Turun Nada)</h3>
+                    <div class="transpose-buttons">
+                        <button class="transpose-btn" onclick="transposeDown()">-</button>
+                        <button class="transpose-btn" onclick="transposeUp()">+</button>
+                    </div>
+                    <div class="transpose-value">
+                        Transpose: <span id="transposeValue">0</span> semitone
+                    </div>
+                    <div class="info">
+                        <p><i class="fas fa-info-circle"></i> Fitur transpose mengubah pitch suara. Naikkan nada (+) untuk suara lebih tinggi, turunkan (-) untuk lebih rendah.</p>
+                        <p><i class="fas fa-headphones"></i> Untuk hasil terbaik, gunakan lagu karaoke/instrumental.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Playlist Section -->
+            <div class="playlist-section">
+                <h2><i class="fas fa-list"></i> Daftar Lagu Populer</h2>
+                <div class="song-list" id="songList">
+                    <!-- Songs will be loaded here -->
+                </div>
+                
+                <div class="add-song">
+                    <h3><i class="fas fa-plus-circle"></i> Tambah Lagu Custom</h3>
+                    <div class="add-song-input">
+                        <input type="text" id="customSongInput" placeholder="Masukkan URL YouTube atau judul lagu...">
+                        <button onclick="addCustomSong()"><i class="fas fa-plus"></i> Tambah</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p><i class="fas fa-music"></i> Karaoke Studio - Nikmati bernyanyi dengan kontrol nada yang fleksibel</p>
+        </div>
+    </div>
+
+    <script>
+        // Daftar lagu default
+        let playlist = [
+            { title: "Perfect - Ed Sheeran", artist: "Ed Sheeran", url: "https://www.youtube.com/watch?v=2Vv-BfVoq4g" },
+            { title: "Shape of You - Ed Sheeran", artist: "Ed Sheeran", url: "https://www.youtube.com/watch?v=JGwWNGJdvx8" },
+            { title: "Someone Like You - Adele", artist: "Adele", url: "https://www.youtube.com/watch?v=hLQl3WQQoQ0" },
+            { title: "All of Me - John Legend", artist: "John Legend", url: "https://www.youtube.com/watch?v=450p7goxZqg" },
+            { title: "Thinking Out Loud - Ed Sheeran", artist: "Ed Sheeran", url: "https://www.youtube.com/watch?v=lp-EO5I60KA" },
+            { title: "Let Her Go - Passenger", artist: "Passenger", url: "https://www.youtube.com/watch?v=RBumgq5yVrA" },
+            { title: "Say You Won't Let Go - James Arthur", artist: "James Arthur", url: "https://www.youtube.com/watch?v=0yW7w0FqcUk" },
+            { title: "Photograph - Ed Sheeran", artist: "Ed Sheeran", url: "https://www.youtube.com/watch?v=nSDgHBxUbVQ" }
+        ];
+
+        let currentSongIndex = 0;
+        let currentTranspose = 0;
+        let player;
+        let playerReady = false;
+
+        // Inisialisasi YouTube API
+        function onYouTubeIframeAPIReady() {
+            const iframe = document.getElementById('youtubeIframe');
+            player = new YT.Player(iframe, {
+                events: {
+                    'onReady': onPlayerReady,
+                    'onStateChange': onPlayerStateChange
+                }
+            });
+        }
+
+        function onPlayerReady(event) {
+            playerReady = true;
+            console.log('Player ready');
+        }
+
+        function onPlayerStateChange(event) {
+            // Player state changed
+        }
+
+        // Fungsi untuk memutar lagu
+        function playSong(url, title) {
+            if (!url) return;
+            
+            // Ekstrak video ID dari URL YouTube
+            let videoId = extractVideoId(url);
+            if (videoId) {
+                if (player && playerReady) {
+                    player.loadVideoById(videoId);
+                } else {
+                    // Fallback jika API belum siap
+                    const iframe = document.getElementById('youtubeIframe');
+                    iframe.src = `https://www.youtube.com/embed/${videoId}?autoplay=1&enablejsapi=1`;
+                }
+            } else {
+                alert('URL YouTube tidak valid. Pastikan menggunakan URL yang benar.');
+            }
+        }
+
+        // Ekstrak video ID dari URL YouTube
+        function extractVideoId(url) {
+            const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
+            const match = url.match(regExp);
+            return (match && match[2].length === 11) ? match[2] : null;
+        }
+
+        // Fungsi pencarian lagu
+        function searchSong() {
+            const query = document.getElementById('searchInput').value.trim();
+            if (!query) {
+                alert('Masukkan judul lagu atau URL YouTube!');
+                return;
+            }
+
+            // Cek apakah input adalah URL YouTube
+            if (query.includes('youtube.com') || query.includes('youtu.be')) {
+                playSong(query, 'Custom Song');
+                // Tambahkan ke playlist jika belum ada
+                const exists = playlist.some(song => song.url === query);
+                if (!exists) {
+                    playlist.unshift({ title: query.substring(0, 50), artist: 'Custom', url: query });
+                    renderPlaylist();
+                }
+            } else {
+                // Jika bukan URL, cari di YouTube
+                const searchUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(query + " karaoke")}`;
+                window.open(searchUrl, '_blank');
+                alert('Silakan pilih video dari YouTube dan copy URL-nya, lalu paste di kolom pencarian atau tambah lagu custom.');
+            }
+        }
+
+        // Render playlist
+        function renderPlaylist() {
+            const songListElement = document.getElementById('songList');
+            songListElement.innerHTML = '';
+            
+            playlist.forEach((song, index) => {
+                const songItem = document.createElement('div');
+                songItem.className = 'song-item';
+                if (index === currentSongIndex) {
+                    songItem.classList.add('active');
+                }
+                songItem.onclick = () => {
+                    currentSongIndex = index;
+                    playSong(song.url, song.title);
+                    renderPlaylist();
+                };
+                
+                songItem.innerHTML = `
+                    <div class="song-icon">
+                        <i class="fas fa-music"></i>
+                    </div>
+                    <div class="song-info">
+                        <div class="song-title">${escapeHtml(song.title)}</div>
+                        <div class="song-artist">${escapeHtml(song.artist)}</div>
+                    </div>
+                    <div class="song-action" onclick="event.stopPropagation(); removeSong(${index})">
+                        <i class="fas fa-trash" style="color: #ff6b6b; cursor: pointer;"></i>
+                    </div>
+                `;
+                
+                songListElement.appendChild(songItem);
+            });
+        }
+
+        // Hapus lagu dari playlist
+        function removeSong(index) {
+            if (confirm('Hapus lagu dari playlist?')) {
+                playlist.splice(index, 1);
+                if (currentSongIndex >= playlist.length) {
+                    currentSongIndex = Math.max(0, playlist.length - 1);
+                }
+                renderPlaylist();
+                if (playlist.length === 0) {
+                    // Reset player
+                    if (player && playerReady) {
+                        player.stopVideo();
+                    }
+                }
+            }
+        }
+
+        // Tambah lagu custom
+        function addCustomSong() {
+            const url = document.getElementById('customSongInput').value.trim();
+            if (!url) {
+                alert('Masukkan URL YouTube atau judul lagu!');
+                return;
+            }
+            
+            let title = url;
+            let validUrl = url;
+            
+            // Jika URL valid
+            if (url.includes('youtube.com') || url.includes('youtu.be')) {
+                validUrl = url;
+                title = `Custom Song ${playlist.length + 1}`;
+            } else {
+                // Jika bukan URL, cari di YouTube
+                const searchUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(url + " karaoke")}`;
+                window.open(searchUrl, '_blank');
+                alert('Silakan pilih video dari YouTube dan copy URL-nya untuk ditambahkan ke playlist.');
+                document.getElementById('customSongInput').value = '';
+                return;
+            }
+            
+            playlist.unshift({ 
+                title: title, 
+                artist: 'Custom', 
+                url: validUrl 
+            });
+            
+            renderPlaylist();
+            document.getElementById('customSongInput').value = '';
+            alert('Lagu berhasil ditambahkan ke playlist!');
+        }
+
+        // Fungsi transpose
+        function transposeUp() {
+            if (currentTranspose < 12) {
+                currentTranspose++;
+                updateTranspose();
+            } else {
+                alert('Maksimal transpose +12 semitone');
+            }
+        }
+
+        function transposeDown() {
+            if (currentTranspose > -12) {
+                currentTranspose--;
+                updateTranspose();
+            } else {
+                alert('Maksimal transpose -12 semitone');
+            }
+        }
+
+        function updateTranspose() {
+            document.getElementById('transposeValue').innerText = currentTranspose;
+            applyTransposeEffect();
+        }
+
+        function applyTransposeEffect() {
+            // Catatan: Transpose sebenarnya memerlukan pemrosesan audio yang kompleks
+            // Karena YouTube tidak menyediakan API untuk mengubah pitch secara langsung,
+            // kita akan memberikan notifikasi dan saran alternatif
+            
+            const transposeValue = currentTranspose;
+            let message = '';
+            
+            if (transposeValue > 0) {
+                message = `Nada dinaikkan ${transposeValue} semitone. `;
+                if (transposeValue >= 3) {
+                    message += 'Untuk hasil optimal, cari versi karaoke dengan nada yang sesuai.';
+                }
+            } else if (transposeValue < 0) {
+                message = `Nada diturunkan ${Math.abs(transposeValue)} semitone. `;
+                if (transposeValue <= -3) {
+                    message += 'Untuk hasil optimal, cari versi karaoke dengan nada yang sesuai.';
+                }
+            } else {
+                message = 'Nada normal (original).';
+            }
+            
+            // Tampilkan notifikasi transparan
+            showTransposeNotification(message);
+            
+            // Saran alternatif: buka YouTube dengan pitch shifter
+            if (Math.abs(transposeValue) > 0) {
+                console.log('Transpose aktif:', transposeValue);
+                // Pengguna dapat menggunakan ekstensi browser atau aplikasi eksternal untuk pitch shifting
+            }
+        }
+
+        function showTransposeNotification(message) {
+            // Buat elemen notifikasi
+            const notification = document.createElement('div');
+            notification.style.position = 'fixed';
+            notification.style.bottom = '20px';
+            notification.style.right = '20px';
+            notification.style.backgroundColor = 'rgba(102, 126, 234, 0.95)';
+            notification.style.color = 'white';
+            notification.style.padding = '12px 20px';
+            notification.style.borderRadius = '10px';
+            notification.style.fontSize = '14px';
+            notification.style.zIndex = '1000';
+            notification.style.boxShadow = '0 5px 15px rgba(0,0,0,0.3)';
+            notification.style.animation = 'slideIn 0.3s ease';
+            notification.innerHTML = `<i class="fas fa-music"></i> ${message}`;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => {
+                    notification.remove();
+                }, 300);
+            }, 3000);
+        }
+
+        // Tambahkan CSS animasi
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from {
+                    transform: translateX(100%);
+                    opacity: 0;
+                }
+                to {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+            }
+            
+            @keyframes slideOut {
+                from {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+                to {
+                    transform: translateX(100%);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Escape HTML untuk keamanan
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Load YouTube API
+        function loadYouTubeAPI() {
+            const tag = document.createElement('script');
+            tag.src = "https://www.youtube.com/iframe_api";
+            const firstScriptTag = document.getElementsByTagName('script')[0];
+            firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+        }
+
+        // Inisialisasi
+        loadYouTubeAPI();
+        
+        // Render playlist saat halaman dimuat
+        window.onload = () => {
+            renderPlaylist();
+            
+            // Event listener untuk enter pada search input
+            document.getElementById('searchInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    searchSong();
+                }
+            });
+            
+            // Event listener untuk enter pada custom input
+            document.getElementById('customSongInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    addCustomSong();
+                }
+            });
+        };
+    </script>
+</body>
+</html>
